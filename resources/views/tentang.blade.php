@@ -4,22 +4,32 @@
 
 @section('content')
 <section class="container py-5">
-    <h2 class="section-title mb-4">Tentang Londre</h2>
+    <h2 class="section-title mb-4">Tentang {{ $profil->nama_usaha }}</h2>
     <div class="row g-4">
         <div class="col-lg-7">
-            <p>Londre Profesional adalah usaha laundry pakaian yang berdiri sejak 2007 dengan komitmen memberikan hasil cucian bersih, wangi, dan rapi dengan harga menengah atas.</p>
-            <p>Kami menggunakan mesin cuci modern, deterjen berkualitas, dan tim yang berpengalaman sehingga pakaian kamu tetap awet dan nyaman dipakai.</p>
+            @foreach (array_filter(preg_split('/\R/', $profil->tentang), fn ($p) => trim($p) !== '') as $paragraf)
+                <p>{{ $paragraf }}</p>
+            @endforeach
+
             <h5 class="mt-4">Visi</h5>
-            <p>Menjadi laundry pilihan utama yang mengutamakan kebersihan, ketepatan waktu, dan kepuasan pelanggan.</p>
+            <p>{{ $profil->visi }}</p>
+
             <h5>Misi</h5>
             <ul>
-                <li>Memberikan layanan cepat dan berkualitas.</li>
-                <li>Menjaga kebersihan dan keamanan setiap pakaian.</li>
-                <li>Memberikan harga yang transparan.</li>
+                @foreach (array_filter(preg_split('/\R/', $profil->misi), fn ($m) => trim($m) !== '') as $poin)
+                    <li>{{ $poin }}</li>
+                @endforeach
             </ul>
         </div>
         <div class="col-lg-5">
-            <div class="fitur-box">
+            @if ($profil->gambar)
+                <div class="ratio ratio-4x3 mb-4">
+                    <img src="{{ asset($profil->gambar) }}" alt="{{ $profil->nama_usaha }}"
+                        class="rounded shadow-sm object-fit-cover">
+                </div>
+            @endif
+
+           <div class="fitur-box h-auto">
                 <h5>Proses Kerja Kami</h5>
                 <ol class="mb-0">
                     <li>Pakaian diterima dan dicek</li>

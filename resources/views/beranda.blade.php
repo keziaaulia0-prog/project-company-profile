@@ -12,6 +12,13 @@
                 <a href="{{ route('layanan.index') }}" class="btn btn-light btn-lg mt-3 me-2">Lihat Layanan</a>
                 <a href="{{ route('kontak') }}" class="btn btn-outline-light btn-lg mt-3">Hubungi Kami</a>
             </div>
+
+            @if (file_exists(public_path('images/banner.jpg')))
+                <div class="col-lg-5 mt-5 mt-lg-0 text-center">
+                    <img src="{{ asset('images/banner.jpg') }}" alt="Londre Profesional"
+                        class="img-fluid rounded-4 shadow-lg">
+                </div>
+            @endif
         </div>
     </div>
 </section>
@@ -46,4 +53,30 @@
         @endforeach
     </div>
 </section>
+
+@if ($artikelTerbaru->count())
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <h2 class="section-title mb-0">Berita Terbaru</h2>
+        <a href="{{ route('berita.index') }}">Lihat semua &rarr;</a>
+    </div>
+    <div class="row g-4">
+        @foreach ($artikelTerbaru as $a)
+            <div class="col-md-4">
+                <div class="card card-layanan h-100">
+                    @if ($a->gambar)
+                        <img src="{{ asset($a->gambar) }}" class="card-img-top" alt="{{ $a->judul }}">
+                    @endif
+                    <div class="card-body d-flex flex-column">
+                        <small class="text-muted mb-1">{{ $a->created_at->translatedFormat('d F Y') }}</small>
+                        <h5 class="card-title">{{ $a->judul }}</h5>
+                        <p class="card-text text-muted flex-grow-1">{{ \Illuminate\Support\Str::limit(strip_tags($a->isi), 110) }}</p>
+                        <a href="{{ route('berita.show', $a) }}">Baca selengkapnya &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        @endforeach
+    </div>
+</section>
+@endif
 @endsection
