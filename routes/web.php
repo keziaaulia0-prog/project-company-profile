@@ -30,9 +30,9 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     // Report PDF (harus di atas resource supaya tidak dianggap {layanan})
-    Route::get('layanan/pdf', [AdminLayananController::class, 'exportPdf'])->name('layanan.pdf');
+    Route::get('layanan/pdf', [LayananController::class, 'exportPdf'])->name('layanan.pdf');
 
-    Route::resource('layanan', AdminLayananController::class)
+    Route::resource('layanan', LayananController::class)
         ->parameters(['layanan' => 'layanan'])->except('show');
     Route::resource('artikel', ArtikelController::class)
         ->parameters(['artikel' => 'artikel'])->except('show');
