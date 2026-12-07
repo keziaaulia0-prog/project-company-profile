@@ -1,110 +1,56 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers;
 
-use App\Http\Controllers\Concerns\HandlesImageUpload;
-use App\Http\Controllers\Controller;
+use App\Models\Artikel;
 use App\Models\Layanan;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Models\Profil;
 use Illuminate\Http\Request;
 
 class LayananController extends Controller
 {
-    use HandlesImageUpload;
-
-    private function rules(bool $gambarWajib): array
+    // Beranda - 3 layanan unggulan + 3 berita terbaru
+    public function beranda()
     {
-        return [
-            'nama_layanan' => 'required|string|max:255',
-            'kategori'     => 'required|string|max:100',
-            'deskripsi'    => 'required|string',
-            'harga'        => 'required|integer|min:0',
-            'satuan'       => 'required|string|max:50',
-            'estimasi'     => 'required|string|max:100',
-            'gambar'       => ($gambarWajib ? 'required' : 'nullable') . '|image|mimes:jpg,jpeg,png,webp|max:2048',
-        ];
+        $unggulan = Layanan::orderBy('id')->take(3)->get();
+        $artikelTerbaru = Artikel::latest()->take(3)->get();
+
+        return view('beranda', compact('unggulan', 'artikelTerbaru'));
     }
 
-    private function messages(): array
-    {
-        return [
-            'required' => ':attribute wajib diisi.',
-            'integer'  => ':attribute harus berupa angka.',
-            'min'      => ':attribute tidak boleh kurang dari :min.',
-            'max'      => ':attribute terlalu panjang atau terlalu besar (maks :max).',
-            'image'    => ':attribute harus berupa gambar.',
-            'mimes'    => ':attribute harus berformat jpg, jpeg, png, atau webp.',
-        ];
-    }
-
+   //Layanan data + gambar
     public function index(Request $request)
     {
-        $layanans = Layanan::when($request->q, function ($query, $cari) {
-            $query->where('nama_layanan', 'like', "%{$cari}%");
+        $kategoriList = Layanan::select('kategori')->distinct()->orderBy('kategori')->pluck('kategori');
+
+        $layanans = Layanan::when($request->kategori, function ($q, $kategori) {
+            $q->where('kategori', $kategori);
         })
-            ->orderByDesc('id')
-            ->paginate(10)
+            ->orderBy('id')
+            ->paginate(6)
             ->withQueryString();
 
-        return view('admin.layanan.index', compact('layanans'));
+        return view('layanan.index', compact('layanans', 'kategoriList'));
     }
 
-    public function create()
+    
+    public function show(Layanan $layanan)
     {
-        return view('admin.layanan.create');
-    }
+        
+        $lainnya = Layanan::where('kategori', $layanan->kategori)
+            ->where('id', '!=', $layanan->id)
+            ->orderBy('id')
+            ->take(3)
+            ->get();
 
-    public function store(Request $request)
-    {
-        $data = $request->validate($this->rules(true), $this->messages());
-        $data['gambar'] = $this->uploadImage($request->file('gambar'), 'layanan');
-
-        Layanan::create($data);
-
-        return redirect()->route('admin.layanan.index')->with('success', 'Layanan berhasil ditambahkan.');
-    }
-
-    public function edit(Layanan $layanan)
-    {
-        return view('admin.layanan.edit', compact('layanan'));
-    }
-
-    public function update(Request $request, Layanan $layanan)
-    {
-        $data = $request->validate($this->rules(false), $this->messages());
-
-        if ($request->hasFile('gambar')) {
-            $this->deleteImage($layanan->gambar);
-            $data['gambar'] = $this->uploadImage($request->file('gambar'), 'layanan');
-        } else {
-            unset($data['gambar']);   // gambar lama dipertahankan
+        // link WhatsApp 
+        $nomor = preg_replace('/\D/', '', Profil::ambil()->telepon);
+        if (str_starts_with($nomor, '0')) {
+            $nomor = '62' . substr($nomor, 1);
         }
+        $pesan = "Halo Londre Profesional, saya ingin memesan layanan {$layanan->nama_layanan}.";
+        $whatsapp = "https://wa.me/{$nomor}?text=" . rawurlencode($pesan);
 
-        $layanan->update($data);
-
-        return redirect()->route('admin.layanan.index')->with('success', 'Layanan berhasil diperbarui.');
-    }
-
-    public function destroy(Layanan $layanan)
-    {
-        $this->deleteImage($layanan->gambar);
-        $layanan->delete();
-
-        return redirect()->route('admin.layanan.index')->with('success', 'Layanan berhasil dihapus.');
-    }
-
-    // Report PDF: daftar semua layanan
-    public function exportPdf()
-    {
-        $layanans = Layanan::orderBy('kategori')->orderBy('nama_layanan')->get();
-
-        $pdf = Pdf::loadView('admin.layanan.pdf', compact('layanans'))
-            ->setPaper('a4', 'landscape')
-            ->setOptions([
-                'chroot'          => public_path(),
-                'isRemoteEnabled' => true,
-            ]);
-
-        return $pdf->stream('laporan-layanan.pdf');
+        return view('layanan.show', compact('layanan', 'lainnya', 'whatsapp'));
     }
 }

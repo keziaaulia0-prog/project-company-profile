@@ -11,13 +11,9 @@ use App\Http\Controllers\LayananController;
 use App\Http\Controllers\LoginController;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| Website (publik)
-|--------------------------------------------------------------------------
-*/
 Route::get('/', [LayananController::class, 'beranda'])->name('beranda');
 Route::get('/layanan', [LayananController::class, 'index'])->name('layanan.index');
+Route::get('/layanan/{layanan}', [LayananController::class, 'show'])->name('layanan.show');
 
 Route::get('/berita', [BeritaController::class, 'index'])->name('berita.index');
 Route::get('/berita/{artikel}', [BeritaController::class, 'show'])->name('berita.show');
@@ -26,20 +22,10 @@ Route::get('/galeri', [HalamanController::class, 'galeri'])->name('galeri');
 Route::get('/tentang-kami', [HalamanController::class, 'tentang'])->name('tentang');
 Route::get('/kontak', [HalamanController::class, 'kontak'])->name('kontak');
 
-/*
-|--------------------------------------------------------------------------
-| Login & Logout (manual, pakai session)
-|--------------------------------------------------------------------------
-*/
 Route::get('/login', [LoginController::class, 'index'])->name('login')->middleware('guest');
 Route::post('/login', [LoginController::class, 'authenticate'])->name('login.process')->middleware('guest');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout')->middleware('auth');
 
-/*
-|--------------------------------------------------------------------------
-| Halaman Admin (dilindungi middleware auth)
-|--------------------------------------------------------------------------
-*/
 Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 

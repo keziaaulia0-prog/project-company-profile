@@ -32,6 +32,7 @@
                             <span class="harga">Rp {{ number_format($l->harga, 0, ',', '.') }} / {{ $l->satuan }}</span>
                             <small class="text-muted">⏱ {{ $l->estimasi }}</small>
                         </div>
+                        <a href="{{ route('layanan.show', $l) }}" class="btn btn-utama w-100 mt-3">Lihat Detail</a>
                     </div>
                 </div>
             </div>
