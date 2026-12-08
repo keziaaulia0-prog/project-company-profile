@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 class LayananController extends Controller
 {
-    //Beranda - 3 layanan unggulan + 3 berita terbaru
+    // Beranda - 3 layanan unggulan + 3 berita terbaru
     public function beranda()
     {
         $unggulan = Layanan::orderBy('id')->take(3)->get();
@@ -43,7 +43,7 @@ class LayananController extends Controller
             ->take(3)
             ->get();
 
-        // link WhatsApp dari nomor telepon di Profil Perusahaan (0821... -> 62821...)
+        // link WhatsApp 
         $nomor = preg_replace('/\D/', '', Profil::ambil()->telepon);
         if (str_starts_with($nomor, '0')) {
             $nomor = '62' . substr($nomor, 1);
